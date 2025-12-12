@@ -69,6 +69,8 @@ func defaultFilePanel(dir string, focused bool) filePanel {
 		isFocused:        focused,
 		directoryRecords: make(map[string]directoryRecord),
 		searchBar:        common.GenerateSearchBar(),
+		treeExpanded:     make(map[string]bool),
+		treeMaxDepth:     1,
 	}
 }
 

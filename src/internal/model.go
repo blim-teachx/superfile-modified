@@ -730,6 +730,8 @@ func (m *model) getFilePanelItems() {
 		if filePanel.searchBar.Value() != "" {
 			fileElement = returnDirElementBySearchString(filePanel.location, m.toggleDotFile,
 				filePanel.searchBar.Value(), filePanel.sortOptions.data)
+		} else if filePanel.treeView {
+			fileElement = returnTreeElement(filePanel.location, m.toggleDotFile, filePanel.sortOptions.data, filePanel.treeExpanded, filePanel.treeMaxDepth)
 		} else {
 			fileElement = returnDirElement(filePanel.location, m.toggleDotFile, filePanel.sortOptions.data)
 		}

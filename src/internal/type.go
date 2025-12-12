@@ -167,6 +167,9 @@ type filePanel struct {
 	renaming           bool
 	searchBar          textinput.Model
 	lastTimeGetElement time.Time
+	treeView           bool
+	treeExpanded       map[string]bool
+	treeMaxDepth       int
 }
 
 // Sort options
@@ -197,6 +200,8 @@ type element struct {
 	directory bool
 	metaData  [][2]string
 	info      os.FileInfo
+	depth     int
+	prefix    string
 }
 
 /* FILE WINDOWS TYPE END*/

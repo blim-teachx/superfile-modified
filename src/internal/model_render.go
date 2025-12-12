@@ -134,7 +134,7 @@ func (panel *filePanel) renderFileEntries(r *rendering.Renderer, mainPanelHeight
 		selectBox := panel.renderSelectBox(isSelected)
 
 		// Calculate the actual prefix width for proper alignment
-		prefixWidth := lipgloss.Width(cursor+" ") + lipgloss.Width(selectBox)
+		prefixWidth := lipgloss.Width(cursor+" ") + lipgloss.Width(selectBox) + lipgloss.Width(panel.element[i].prefix)
 
 		isLink := panel.element[i].info.Mode()&os.ModeSymlink != 0
 		renderedName := common.PrettierName(
@@ -146,7 +146,7 @@ func (panel *filePanel) renderFileEntries(r *rendering.Renderer, mainPanelHeight
 			common.FilePanelBGColor,
 		)
 
-		r.AddLines(common.FilePanelCursorStyle.Render(cursor+" ") + selectBox + renderedName)
+		r.AddLines(common.FilePanelCursorStyle.Render(cursor+" ") + selectBox + panel.element[i].prefix + renderedName)
 	}
 }
 

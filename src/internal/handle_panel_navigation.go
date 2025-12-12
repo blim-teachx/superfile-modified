@@ -45,6 +45,8 @@ func (m *model) createNewFilePanel(location string) error {
 		isFocused:        false,
 		directoryRecords: make(map[string]directoryRecord),
 		searchBar:        common.GenerateSearchBar(),
+		treeExpanded:     make(map[string]bool),
+		treeMaxDepth:     1,
 	})
 
 	if m.fileModel.filePreview.IsOpen() {

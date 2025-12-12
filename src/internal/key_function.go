@@ -143,6 +143,37 @@ func (m *model) normalAndBrowserModeKey(msg string) tea.Cmd {
 		}
 		return nil
 	}
+
+	// Tree View shortcuts
+	if m.getFocusedFilePanel().treeView {
+		switch msg {
+		case "t":
+			m.toggleTreeView()
+			return nil
+		case "[":
+			m.treeCollapseAll()
+			return nil
+		case "]":
+			m.treeExpandAll()
+			return nil
+		case "+":
+			m.treeIncreaseDepth()
+			return nil
+		case "-":
+			m.treeDecreaseDepth()
+			return nil
+		case "l", "right":
+			m.treeExpandCurrent()
+			return nil
+		case "h", "left":
+			m.treeCollapseCurrent()
+			return nil
+		}
+	} else if msg == "t" {
+		m.toggleTreeView()
+		return nil
+	}
+
 	// Check if in the select mode and focusOn filepanel
 	if m.getFocusedFilePanel().panelMode == selectMode {
 		switch {

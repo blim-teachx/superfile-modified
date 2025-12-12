@@ -46,6 +46,14 @@ open_zoxide = ['z', '']
 copy_path = ['ctrl+p', '']
 copy_present_working_directory = ['c', '']
 toggle_footer = ['F', '']
+# Tree view controls (new feature: toggle 't', left/right or l/h collapse/expand hovered node, [ ] collapse/expand all, +/- depth)
+toggle_tree_view = ['t', '']
+tree_expand_node = ['right', 'l']
+tree_collapse_node = ['left', 'h']
+tree_expand_all = [']', '']
+tree_collapse_all = ['[', '']
+tree_increase_depth = ['+', '']
+tree_decrease_depth = ['-', '']
 # =================================================================================================
 # Typing hotkeys (can conflict with all hotkeys)
 confirm_typing = ['enter', '']

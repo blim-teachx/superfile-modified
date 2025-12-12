@@ -164,6 +164,117 @@ func (m *model) toggleFooterController() tea.Cmd {
 	return nil
 }
 
+// Toggle tree view mode in focused file panel
+func (m *model) toggleTreeView() {
+	index := m.filePanelFocusIndex
+	panel := &m.fileModel.filePanels[index]
+	panel.treeView = !panel.treeView
+	if panel.treeView && panel.expanded == nil {
+		panel.expanded = make(map[string]bool)
+	}
+	err := utils.WriteBoolFile(variable.TreeViewToggle, panel.treeView)
+	if err != nil {
+		slog.Error("Error updating treeViewToggle", "error", err)
+	}
+	m.getFilePanelItems()
+}
+
+// Tree view node expand/collapse (hovered = under cursor)
+func (m *model) treeExpandNode() {
+	index := m.filePanelFocusIndex
+	panel := &m.fileModel.filePanels[index]
+	if !panel.treeView || len(panel.element) == 0 || panel.cursor >= len(panel.element) || !panel.element[panel.cursor].directory {
+		return
+	}
+	loc := panel.element[panel.cursor].location
+	panel.expanded[loc] = true
+	m.getFilePanelItems()
+}
+
+func (m *model) treeCollapseNode() {
+	index := m.filePanelFocusIndex
+	panel := &m.fileModel.filePanels[index]
+	if !panel.treeView || len(panel.element) == 0 || panel.cursor >= len(panel.element) || !panel.element[panel.cursor].directory {
+		return
+	}
+	loc := panel.element[panel.cursor].location
+	panel.expanded[loc] = false
+	m.getFilePanelItems()
+}
+
+// Expand all directories up to treeMaxDepth, setting expanded map
+func (m *model) treeExpandAll() {
+	index := m.filePanelFocusIndex
+	panel := &m.fileModel.filePanels[index]
+	if !panel.treeView {
+		return
+	}
+	m.expandAllRecursive(panel.location, 0, index)
+	m.getFilePanelItems()
+}
+
+func (m *model) expandAllRecursive(loc string, depth int, panelIndex int) {
+	index := panelIndex // redundant
+	panel := &m.fileModel.filePanels[index]
+	if depth >= panel.treeMaxDepth {
+		return
+	}
+	entries, err := os.ReadDir(loc)
+	if err != nil {
+		return
+	}
+	displayDot := m.toggleDotFile
+	for _, entry := range entries {
+		name := entry.Name()
+		if strings.HasPrefix(name, ".") && name != "." && name != ".." && !displayDot {
+			continue
+		}
+		childLoc := filepath.Join(loc, name)
+		if entry.IsDir() {
+			panel.expanded[childLoc] = true
+			m.expandAllRecursive(childLoc, depth+1, panelIndex)
+		}
+	}
+}
+
+// Collapse all known directories
+func (m *model) treeCollapseAll() {
+	index := m.filePanelFocusIndex
+	panel := &m.fileModel.filePanels[index]
+	if !panel.treeView {
+		return
+	}
+	for k := range panel.expanded {
+		panel.expanded[k] = false
+	}
+	m.getFilePanelItems()
+}
+
+// Adjust recursion depth
+func (m *model) treeIncreaseDepth() {
+	index := m.filePanelFocusIndex
+	panel := &m.fileModel.filePanels[index]
+	if !panel.treeView {
+		return
+	}
+	if panel.treeMaxDepth < 20 {
+		panel.treeMaxDepth++
+		m.getFilePanelItems()
+	}
+}
+
+func (m *model) treeDecreaseDepth() {
+	index := m.filePanelFocusIndex
+	panel := &m.fileModel.filePanels[index]
+	if !panel.treeView {
+		return
+	}
+	if panel.treeMaxDepth > 1 {
+		panel.treeMaxDepth--
+		m.getFilePanelItems()
+	}
+}
+
 // Focus on search bar
 func (m *model) searchBarFocus() {
 	panel := &m.fileModel.filePanels[m.filePanelFocusIndex]

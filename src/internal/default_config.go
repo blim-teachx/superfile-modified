@@ -19,7 +19,7 @@ import (
 // Maybe we can replace slice of strings with var args - Should we ?
 // TODO: Move the configuration parameters to a ModelConfig struct.
 // Something like `RendererConfig` struct for `Renderer` struct in ui/renderer package
-func defaultModelConfig(toggleDotFile, toggleFooter, firstUse bool,
+func defaultModelConfig(toggleDotFile, toggleFooter, toggleTreeView bool, firstUse bool,
 	firstFilePanelDirs []string, zClient *zoxidelib.Client) *model {
 	return &model{
 		filePanelFocusIndex: 0,
@@ -28,7 +28,7 @@ func defaultModelConfig(toggleDotFile, toggleFooter, firstUse bool,
 		sidebarModel:        sidebar.New(),
 		fileMetaData:        metadata.New(),
 		fileModel: fileModel{
-			filePanels:  filePanelSlice(firstFilePanelDirs),
+			filePanels:  filePanelSlice(firstFilePanelDirs, toggleTreeView),
 			filePreview: preview.New(),
 			width:       10,
 		},
@@ -270,6 +270,44 @@ func getHelpMenuData() []helpMenuModalData { //nolint: funlen // This should be 
 		{
 			hotkey:         common.Hotkeys.OpenCurrentDirectoryWithEditor,
 			description:    "Open current directory with default editor",
+			hotkeyWorkType: normalType,
+		},
+		{
+			subTitle: "Tree view",
+		},
+		{
+			hotkey:         common.Hotkeys.ToggleTreeView,
+			description:    "Toggle tree view mode in file panels",
+			hotkeyWorkType: globalType,
+		},
+		{
+			hotkey:         common.Hotkeys.TreeExpandNode,
+			description:    "Expand the hovered directory node (if in tree view)",
+			hotkeyWorkType: normalType,
+		},
+		{
+			hotkey:         common.Hotkeys.TreeCollapseNode,
+			description:    "Collapse the hovered directory node (if in tree view)",
+			hotkeyWorkType: normalType,
+		},
+		{
+			hotkey:         common.Hotkeys.TreeExpandAll,
+			description:    "Expand all directories up to recursion depth (if in tree view)",
+			hotkeyWorkType: normalType,
+		},
+		{
+			hotkey:         common.Hotkeys.TreeCollapseAll,
+			description:    "Collapse all directories (if in tree view)",
+			hotkeyWorkType: normalType,
+		},
+		{
+			hotkey:         common.Hotkeys.TreeIncreaseDepth,
+			description:    "Increase visible recursion depth (if in tree view)",
+			hotkeyWorkType: normalType,
+		},
+		{
+			hotkey:         common.Hotkeys.TreeDecreaseDepth,
+			description:    "Decrease visible recursion depth (if in tree view)",
 			hotkeyWorkType: normalType,
 		},
 	}

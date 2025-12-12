@@ -160,6 +160,14 @@ type HotkeysType struct {
 	CopyPWD  []string `toml:"copy_present_working_directory"`
 
 	ToggleFooter []string `toml:"toggle_footer"`
+	// Tree view controls
+	ToggleTreeView      []string `toml:"toggle_tree_view" comment:"Tree view controls (only checked when tree view is enabled)\nToggle tree view mode in file panels"`
+	TreeExpandNode      []string `toml:"tree_expand_node" comment:"Expand the directory under cursor in tree view"`
+	TreeCollapseNode    []string `toml:"tree_collapse_node" comment:"Collapse the directory under cursor in tree view"`
+	TreeExpandAll       []string `toml:"tree_expand_all" comment:"Expand all directories up to recursion depth in tree view"`
+	TreeCollapseAll     []string `toml:"tree_collapse_all" comment:"Collapse all directories in tree view"`
+	TreeIncreaseDepth   []string `toml:"tree_increase_depth" comment:"Increase the visible recursion depth in tree view"`
+	TreeDecreaseDepth   []string `toml:"tree_decrease_depth" comment:"Decrease the visible recursion depth in tree view"`
 
 	ConfirmTyping []string `toml:"confirm_typing" comment:"=================================================================================================\nTyping hotkeys (can conflict with all hotkeys)"`
 	CancelTyping  []string `toml:"cancel_typing"`

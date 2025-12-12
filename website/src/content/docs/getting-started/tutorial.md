@@ -99,6 +99,16 @@ Press `v` to toggle between selection mode and normal (browser) mode.
 
 Once in selection mode, you can perform [file operations](#file-operations) on all selected files/folders. [Panel movement](#panel-movement) hotkeys also work in selection mode.
 
+#### Tree view
+
+Press `t` to toggle tree view in the focused file panel. This shows a hierarchical tree structure of directories using branch symbols.
+
+- Hover on a folder (cursor on it) and press right or `l` to expand it, left or `h` to collapse.
+- Press `]` to expand all up to current depth, `[` to collapse all.
+- Press `+` to increase visible depth, `-` to decrease (starts at 3).
+
+Tree view respects dotfile toggle and sort options at each level. Search flattens to list for compatibility.
+
 :::tip
 The following operations can only be performed while in selection mode. Your current mode is displayed in the lower-right corner of the file panel (Select or Browser).
 :::

@@ -133,8 +133,28 @@ func (panel *filePanel) renderFileEntries(r *rendering.Renderer, mainPanelHeight
 
 		selectBox := panel.renderSelectBox(isSelected)
 
+		// Tree view prefix and indicator
+		var treePre, nodeSym string
+		additionalWidth := 0
+		if panel.treeView {
+			loc := panel.element[i].location
+			isDir := panel.element[i].directory
+			isExpanded := isDir && (panel.expanded != nil && panel.expanded[loc])
+			if isDir {
+				if isExpanded {
+					nodeSym = " ▼ "
+				} else {
+					nodeSym = " ▶ "
+				}
+			} else {
+				nodeSym = "    " // align width
+			}
+			treePre = panel.element[i].treePrefix
+			additionalWidth = lipgloss.Width(treePre + nodeSym)
+		}
+
 		// Calculate the actual prefix width for proper alignment
-		prefixWidth := lipgloss.Width(cursor+" ") + lipgloss.Width(selectBox)
+		prefixWidth := lipgloss.Width(cursor+" ") + lipgloss.Width(selectBox) + additionalWidth
 
 		isLink := panel.element[i].info.Mode()&os.ModeSymlink != 0
 		renderedName := common.PrettierName(
@@ -146,7 +166,12 @@ func (panel *filePanel) renderFileEntries(r *rendering.Renderer, mainPanelHeight
 			common.FilePanelBGColor,
 		)
 
-		r.AddLines(common.FilePanelCursorStyle.Render(cursor+" ") + selectBox + renderedName)
+		line := common.FilePanelCursorStyle.Render(cursor+" ") + selectBox
+		if panel.treeView {
+			line += treePre + nodeSym
+		}
+		line += renderedName
+		r.AddLines(line)
 	}
 }
 

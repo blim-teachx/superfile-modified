@@ -36,17 +36,17 @@ func (m *model) validateLayout() error {
 
 // ================ filepanel
 
-func filePanelSlice(dir []string) []filePanel {
+func filePanelSlice(dir []string, toggleTreeView bool) []filePanel {
 	res := make([]filePanel, len(dir))
 	for i := range dir {
 		// Making the first panel as the focussed
 		isFocus := i == 0
-		res[i] = defaultFilePanel(dir[i], isFocus)
+		res[i] = defaultFilePanel(dir[i], isFocus, toggleTreeView)
 	}
 	return res
 }
 
-func defaultFilePanel(dir string, focused bool) filePanel {
+func defaultFilePanel(dir string, focused bool, toggleTreeView bool) filePanel {
 	return filePanel{
 		render:   0,
 		cursor:   0,
@@ -69,6 +69,11 @@ func defaultFilePanel(dir string, focused bool) filePanel {
 		isFocused:        focused,
 		directoryRecords: make(map[string]directoryRecord),
 		searchBar:        common.GenerateSearchBar(),
+
+		// Tree view defaults
+		treeView:     toggleTreeView,
+		expanded:     make(map[string]bool),
+		treeMaxDepth: 3,
 	}
 }
 

@@ -39,7 +39,7 @@ var (
 // Either way type 'model' is not exported, so there is not way main package can
 // be aware of it, and use it directly
 func InitialModel(firstFilePanelDirs []string, firstUseCheck bool) tea.Model {
-	toggleDotFile, toggleFooter, zClient := initialConfig(firstFilePanelDirs)
+	toggleDotFile, toggleFooter, toggleTreeView, zClient := initialConfig(firstFilePanelDirs)
 	return defaultModelConfig(toggleDotFile, toggleFooter, firstUseCheck, firstFilePanelDirs, zClient)
 }
 
@@ -727,7 +727,15 @@ func (m *model) getFilePanelItems() {
 		}
 
 		// Get file names based on search bar filter
-		if filePanel.searchBar.Value() != "" {
+		if filePanel.treeView {
+			if filePanel.searchBar.Value() != "" {
+				// TODO: implement tree search, for now flat search
+				fileElement = returnDirElementBySearchString(filePanel.location, m.toggleDotFile,
+					filePanel.searchBar.Value(), filePanel.sortOptions.data)
+			} else {
+				fileElement = returnTreeElements(filePanel.location, m.toggleDotFile, filePanel.sortOptions.data, filePanel.expanded, filePanel.treeMaxDepth)
+			}
+		} else if filePanel.searchBar.Value() != "" {
 			fileElement = returnDirElementBySearchString(filePanel.location, m.toggleDotFile,
 				filePanel.searchBar.Value(), filePanel.sortOptions.data)
 		} else {

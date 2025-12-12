@@ -94,6 +94,9 @@ func (m *model) mainKey(msg string) tea.Cmd { //nolint: gocyclo,cyclop,funlen //
 	case slices.Contains(common.Hotkeys.ToggleFooter, msg):
 		return m.toggleFooterController()
 
+	case slices.Contains(common.Hotkeys.ToggleTreeView, msg):
+		m.toggleTreeView()
+
 	case slices.Contains(common.Hotkeys.ExtractFile, msg):
 		return m.getExtractFileCmd()
 
@@ -183,6 +186,21 @@ func (m *model) normalAndBrowserModeKey(msg string) tea.Cmd {
 		m.panelItemRename()
 	case slices.Contains(common.Hotkeys.SearchBar, msg):
 		m.searchBarFocus()
+
+	// Tree view hotkeys (only effective if tree view enabled in focused panel)
+	case slices.Contains(common.Hotkeys.TreeExpandNode, msg):
+		m.treeExpandNode()
+	case slices.Contains(common.Hotkeys.TreeCollapseNode, msg):
+		m.treeCollapseNode()
+	case slices.Contains(common.Hotkeys.TreeExpandAll, msg):
+		m.treeExpandAll()
+	case slices.Contains(common.Hotkeys.TreeCollapseAll, msg):
+		m.treeCollapseAll()
+	case slices.Contains(common.Hotkeys.TreeIncreaseDepth, msg):
+		m.treeIncreaseDepth()
+	case slices.Contains(common.Hotkeys.TreeDecreaseDepth, msg):
+		m.treeDecreaseDepth()
+
 	case slices.Contains(common.Hotkeys.CopyPath, msg):
 		m.copyPath()
 	case slices.Contains(common.Hotkeys.CopyPWD, msg):

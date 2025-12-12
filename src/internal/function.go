@@ -124,6 +124,53 @@ func returnDirElementBySearchString(location string, displayDotFile bool, search
 	return sortFileElement(sortOptions, dirElements, location)
 }
 
+// returnTreeElements recursively builds a flattened tree structure []element with prefixes and respecting expanded states and maxDepth.
+// 0 maxDepth means infinite (but capped by recursion limit in practice).
+func returnTreeElements(location string, displayDotFile bool, sortOptions sortOptionsModelData, expanded map[string]bool, maxDepth int) []element {
+	var res []element
+	buildTreeLevel(location, "", 0, displayDotFile, sortOptions, expanded, maxDepth, &res)
+	return res
+}
+
+func buildTreeLevel(loc string, currentPrefix string, depth int, displayDot bool, sortOpt sortOptionsModelData, expanded map[string]bool, maxDepth int, res *[]element) {
+	if maxDepth > 0 && depth > maxDepth {
+		return
+	}
+	entries, err := os.ReadDir(loc)
+	if err != nil {
+		return
+	}
+	entries = slices.DeleteFunc(entries, func(e os.DirEntry) bool {
+		_, err := e.Info()
+		return err != nil || (strings.HasPrefix(e.Name(), ".") && !displayDot)
+	})
+	if len(entries) == 0 {
+		return
+	}
+	levelElements := sortFileElement(sortOpt, entries, loc)
+	for i, e := range levelElements {
+		isLast := i == len(levelElements)-1
+		branch := "└── "
+		if !isLast {
+			branch = "├── "
+		}
+		fullPrefix := currentPrefix + branch
+		e.treePrefix = fullPrefix
+		e.treeDepth = depth
+		e.treeExpanded = e.directory && expanded[e.location] // false if missing key
+		*res = append(*res, e)
+		if e.directory && e.treeExpanded && (maxDepth == 0 || depth+1 <= maxDepth) {
+			childVBar := currentPrefix
+			if !isLast {
+				childVBar += "│   "
+			} else {
+				childVBar += "    "
+			}
+			buildTreeLevel(e.location, childVBar, depth+1, displayDot, sortOpt, expanded, maxDepth, res)
+		}
+	}
+}
+
 func sortFileElement(sortOptions sortOptionsModelData, dirEntries []os.DirEntry, location string) []element {
 	elements := make([]element, 0, len(dirEntries))
 	for _, item := range dirEntries {
@@ -139,6 +186,9 @@ func sortFileElement(sortOptions sortOptionsModelData, dirEntries []os.DirEntry,
 			directory: item.IsDir() || isSymlinkToDir(location, info, item.Name()),
 			location:  filepath.Join(location, item.Name()),
 			info:      info,
+			treePrefix: "",
+			treeDepth:  0,
+			treeExpanded: false,
 		})
 	}
 
